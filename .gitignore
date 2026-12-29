@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+dist/
+build/
+target/
+.env
+.env.*
+!.env.example
+*.mrpack
+*.sqlite*
+local-cache/
+instances/
