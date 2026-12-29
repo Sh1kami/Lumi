@@ -63,3 +63,5 @@ Completion gates: Windows clean build & install test, official auth and entitlem
 ## Текущий этап разработки
 
 [Stage 7: пользовательский доступ к публичным метаданным Minecraft и Modrinth](docs/STAGE7_PUBLIC_METADATA.md). Сеть отключена по умолчанию; реальные игровые загрузки, авторизация и запуск не реализованы.
+
+[Stage 8: безопасный кеш проверенных загрузок](docs/STAGE8_VERIFIED_CACHE.md) — внутренний источник, без реальной загрузки игры и готовой кнопки установки.
