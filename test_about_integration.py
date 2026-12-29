@@ -25,7 +25,9 @@ class AboutHttpTests(test_loopback.LoopbackTests):
     def test_about_endpoints(self):
         about=self.api("GET","/api/state")[1]["about"]
         self.assertEqual(about["version"],au.VERSION)
-        self.assertIsNone(about["links"]["official_site"])
+        self.assertEqual(about["links"]["official_site"],"https://sh1kami.github.io/Lumi/")
+        self.assertEqual(about["links"]["preview_release"],au.REPO+"/releases/tag/v"+au.VERSION)
+        self.assertEqual(about["links"]["source_zip"],au.REPO+"/archive/refs/tags/v"+au.VERSION+".zip")
         self.assertEqual(about["links"]["site_source"],au.REPO+"/tree/gh-pages")
         self.assertEqual(about["links"]["bug"],au.REPO+"/issues/new?title=%5BBug%5D%20")
         self.assertEqual(about["links"]["idea"],au.REPO+"/issues/new?title=%5BIdea%5D%20")

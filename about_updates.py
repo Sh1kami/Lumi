@@ -9,7 +9,9 @@ VERSION = "0.1.0-dev-preview.1"
 REPO = "https://github.com/Sh1kami/Lumi"
 LINKS = {"repository": REPO, "releases": REPO+"/releases", "issues": REPO+"/issues/new",
          "bug": REPO+"/issues/new?title=%5BBug%5D%20", "idea": REPO+"/issues/new?title=%5BIdea%5D%20",
-         "site_source": REPO+"/tree/gh-pages", "official_site": None}
+         "site_source": REPO+"/tree/gh-pages", "official_site": "https://sh1kami.github.io/Lumi/",
+         "preview_release": REPO+"/releases/tag/v"+VERSION,
+         "source_zip": REPO+"/archive/refs/tags/v"+VERSION+".zip"}
 PINNED_PUBLIC_KEY = None
 MAX_MANIFEST = 8192
 MAX_AGE = 7*24*3600
@@ -84,5 +86,5 @@ def dismiss(app):
     return about(app)
 
 def current_update_status():
-    # Source-only private releases are not signed installers. No network.
+    # Source-only releases are not signed installers. No network.
     return {"status":"unavailable-no-approved-signing-key","installable":False}

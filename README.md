@@ -1,6 +1,12 @@
 # Lumi — начальный этап, проект отдельно от FEEL (2026-12-29)
 
-Рабочее имя Lumi берётся из исходного ТЗ (пользователь может назвать иначе); постоянный application ID после согласования не зависит от имени. Не распространять/публиковать без разрешения владельца проекта. Этот начальный этап не является готовым лаунчером, не скачивает Minecraft, не запускает игру, не обращается к аккаунтам и не имеет установщика. Публичная страница из отдельного SITE-PROMPT.md — отдельный этап, кнопка скачивания только после настоящего релиза.
+Lumi — самостоятельный проект независимого лаунчера Minecraft Java Edition. Публичный исходный прототип ещё не является готовым лаунчером: игру не скачивает и не запускает, вход в Microsoft и установщик Windows отсутствуют. Публичный сайт демонстрирует проект, а исходный архив не является установщиком.
+
+- [Официальный сайт Lumi](https://sh1kami.github.io/Lumi/)
+- [Репозиторий GitHub](https://github.com/Sh1kami/Lumi)
+- [Предварительный исходный релиз v0.1.0-dev-preview.1](https://github.com/Sh1kami/Lumi/releases/tag/v0.1.0-dev-preview.1) · [Исходный ZIP](https://github.com/Sh1kami/Lumi/archive/refs/tags/v0.1.0-dev-preview.1.zip)
+
+Лицензия проекта ещё не выбрана; публичный просмотр кода не означает разрешение на его перераспространение.
 
 ## Изученные материалы
 - `Minecraft-Prompt.md` SHA256 4278169737c8e555ec7d8c0dad443deb05122eb3466060df239c8265428f7588.
@@ -56,9 +62,9 @@ Completion gates: Windows clean build & install test, official auth and entitlem
 
 ## Сайт проекта
 
-[Исходники отдельного сайта в ветке gh-pages](https://github.com/Sh1kami/Lumi/tree/gh-pages). Статическая страница подготовлена; публикация GitHub Pages для приватного репозитория пока недоступна на текущем плане. Исходники приложения остаются закрытыми.
+[Официальный сайт Lumi](https://sh1kami.github.io/Lumi/) · [исходники сайта](https://github.com/Sh1kami/Lumi/tree/gh-pages).
 
-[Приватный предварительный релиз исходников v0.1.0-dev-preview.1](https://github.com/Sh1kami/Lumi/releases/tag/v0.1.0-dev-preview.1).
+[Предварительный исходный релиз v0.1.0-dev-preview.1](https://github.com/Sh1kami/Lumi/releases/tag/v0.1.0-dev-preview.1) · [исходный ZIP](https://github.com/Sh1kami/Lumi/archive/refs/tags/v0.1.0-dev-preview.1.zip) (не установщик).
 
 ## Текущий этап разработки
 
@@ -69,6 +75,6 @@ Completion gates: Windows clean build & install test, official auth and entitlem
 
 [Stage 9: постоянное подтверждение плана и очередь подготовки файлов](docs/STAGE9_DURABLE_DOWNLOAD_JOBS.md). 216 Python + 6 Node тестов прошли локально; реальный сетевой транспорт и запуск игры по-прежнему отключены в приложении.
 
-[Stage 10: версия, поддержка, обратная связь и защита обновлений](docs/STAGE10_ABOUT_UPDATES.md). Проверено 250 Python и 6 Node тестов; публичный сайт и подписанный Windows-релиз пока недоступны, установка обновлений отключена.
+[Stage 10: версия, поддержка, обратная связь и защита обновлений](docs/STAGE10_ABOUT_UPDATES.md). Проверено 250 Python и 6 Node тестов; на тот момент сайт был закрыт; подписанный Windows-релиз пока недоступен, установка обновлений отключена.
 
 [Stage 11: явное подключение загрузок Modrinth](docs/STAGE11_PUBLIC_DOWNLOAD_TRANSPORT.md). 258 Python и 6 Node тестов прошли; опциональный сетевой транспорт выключен по умолчанию. Реальные скачивания и запуск Minecraft ещё не проверялись.
