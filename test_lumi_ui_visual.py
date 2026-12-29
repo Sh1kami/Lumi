@@ -67,8 +67,23 @@ def run(output=None):
                             check(page,width,view)
                             if view=="home":
                                 assert page.locator(".summary-strip .summary-item").count()==3
-                                ratio=page.locator(".hero-visual").evaluate("(e)=>{const r=e.getBoundingClientRect();return r.width/r.height}")
-                                assert abs(ratio-1.5)<.03,ratio
+                                art=page.locator(".hero-visual").evaluate("""(e)=>{
+                                  const hero=e.closest(".hero").getBoundingClientRect(), r=e.getBoundingClientRect(), copy=e.previousElementSibling.getBoundingClientRect();
+                                  const before=getComputedStyle(e,"::before"), after=getComputedStyle(e,"::after");
+                                  return {ratio:r.width/r.height, position:getComputedStyle(e).position,
+                                    art:[r.left,r.top,r.right,r.bottom,r.width,r.height], hero:[hero.left,hero.top,hero.right,hero.bottom,hero.width,hero.height],
+                                    copy:[copy.bottom], ambient:before.backgroundImage, blur:before.filter, foreground:after.backgroundImage, size:after.backgroundSize,
+                                    mask:after.maskImage, webkitMask:after.webkitMaskImage};
+                                }""")
+                                assert "hero.webp" in art["ambient"] and "hero.webp" in art["foreground"],art
+                                assert "blur(" in art["blur"],art
+                                assert max((art["mask"] or "").count("linear-gradient"),(art["webkitMask"] or "").count("linear-gradient"),art["foreground"].count("linear-gradient"))>=2,art
+                                if width<=900:
+                                    assert art["position"]=="relative" and abs(art["ratio"]-1.5)<.03,art
+                                    assert art["art"][1]>=art["copy"][0]-.75 and art["size"]=="contain",art
+                                else:
+                                    assert art["position"]=="absolute" and art["size"]=="cover",art
+                                    assert art["art"][4]>=art["hero"][4]-3 and art["art"][5]>=art["hero"][5]-3,art
                             if view=="catalog":assert page.get_by_text("Каталог Modrinth пока офлайн").is_visible()
                             if view=="settings":
                                 assert page.get_by_role("link",name="Официальный сайт").get_attribute("href")=="https://sh1kami.github.io/Lumi/"
