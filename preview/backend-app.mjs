@@ -2,12 +2,13 @@ const $=s=>document.querySelector(s);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n};
 const but=(text,action,primary=false)=>{const b=el("button",text,primary?"primary":"");b.type="button";b.addEventListener("click",action);return b};
 const titles={home:"Главная",library:"Мои сборки",catalog:"Каталог",downloads:"Загрузки",profile:"Аккаунты",settings:"Настройки"};
-const stateNames={"draft":"Черновик","staging":"Подготовка файлов","content-staged-only":"Файлы подготовлены","failed":"Ошибка подготовки","recovery-required":"Требуется восстановление","committed":"Файлы подготовлены"};
+const stateNames={"draft":"Черновик","staging":"Подготовка файлов","content-staged-only":"Файлы подготовлены","failed":"Ошибка подготовки","recovery-required":"Требуется восстановление","committed":"Файлы подготовлены","cancelled":"Отменено"};
 const params=new URLSearchParams(location.hash.slice(1));
 let token=params.get("session")||"";
 if(!/^[A-Za-z0-9_-]{43}$/.test(token))token="";
 history.replaceState(null,"",location.pathname); // never persist the bootstrap token
 let current="home", state=null, selected=null, preview=null, busy=false;
+let prepared=null,chosenOptional=new Set(),cacheBusy=false,pollTimer=null;
 let catalogResult=null,catalogDetail=null,catalogVersions=null,mcVersions=null,publicBusy=false;
 let filters={query:"",project_type:"mod",game_version:null,loader:null};
 const messages={SESSION_EXPIRED:"Сессия истекла. Откройте новую приватную ссылку из локальной программы.",SESSION_REQUIRED:"Нужна приватная ссылка локального приложения.",NATIVE_PICKER_UNAVAILABLE:"Нативное окно выбора файла недоступно в этой среде.",REQUEST_REJECTED:"Данные или архив отклонены проверкой.",LOCAL_OPERATION_FAILED:"Локальная операция не завершилась.",PUBLIC_METADATA_DISABLED:"Публичные запросы отключены.",RATE_LIMITED:"Достигнут лимит запросов. Попробуйте позже.",NETWORK_UNAVAILABLE:"Официальный источник сейчас недоступен.",PROVIDER_UNAVAILABLE:"Официальный источник сейчас недоступен.",REQUEST_TIMEOUT:"Источник не ответил вовремя.",INVALID_METADATA:"Ответ источника не прошёл проверку.",NOT_FOUND:"Проект или версия не найдены."};
@@ -22,7 +23,8 @@ async function api(path,method="GET",body){
  if(!response.ok){if(response.status===401){token="";state=null;render()}throw Error(messages[data.error]||"Операция отклонена.")}
  return data;
 }
-async function refresh(){state=await api("/api/state");render()}
+async function refresh(){state=await api("/api/state");render();scheduleJobPoll()}
+function scheduleJobPoll(){if(pollTimer!==null){clearTimeout(pollTimer);pollTimer=null}if(state?.active_cache_job&&token){pollTimer=setTimeout(()=>{pollTimer=null;refresh().catch(e=>notify(e.message))},750)}}
 function navigate(view){if(!Object.hasOwn(titles,view))return;current=view;notify("");render()}
 function create(){if(!state)return;$("#formError").textContent="";$("#create").showModal();$("#newForm input").focus()}
 function card(i){const p=el("article",undefined,"surface instance");p.append(el("strong",i.name),el("p",i.game_version+" · "+i.loader+(i.loader_version?" "+i.loader_version:"")),el("span",stateNames[i.status]||"Неизвестное состояние","subtitle"),but("Открыть",()=>{selected=i.id;navigate("library")}));return p}
@@ -30,20 +32,34 @@ function list(){const g=el("div",undefined,"grid");for(const i of state.instance
 async function importPreview(){
  if(busy||!state)return;busy=true;notify("Ожидаем выбор .mrpack в нативном окне…");
  try{const data=await api("/api/import-preview","POST",{});if(data.status==="cancelled"){notify("Выбор отменён.");return}
- preview=data;navigate("library");notify("Архив проверен. Установка не выполнялась.");
+ preview=data;prepared=null;chosenOptional.clear();navigate("library");notify("Архив проверен. Установка не выполнялась.");
  }catch(e){notify(e.message)}finally{busy=false}
 }
 function home(root){const h=panel("Собери свой мир","Локальные сборки и предварительная проверка .mrpack действительно подключены к базе приложения. Запуск игры пока недоступен.");h.classList.add("hero");const row=el("div",undefined,"row");row.append(but("Создать сборку",create,true),but("Импорт .mrpack",importPreview));h.append(row);root.append(h,el("h2","Мои сборки","panelTitle"));root.append(state.instances.length?list():panel("Библиотека пуста","Создайте черновик или проверьте архив. Локальные записи сохраняются между запусками."))}
 function library(root){const p=panel("Мои сборки","Реальные локальные записи из базы приложения. Каждый профиль пока доступен только для управления.");const row=el("div",undefined,"row");row.append(but("+ Создать",create,true),but("Проверить .mrpack",importPreview));p.append(row);root.append(p,state.instances.length?list():panel("Нет сборок","Здесь появятся ваши локальные черновики."));
  const i=state.instances.find(x=>x.id===selected);if(i)root.append(panel(i.name,stateNames[i.status]+". Запуск и установка игры не подключены."));
- if(preview){const s=preview.summary,pv=panel(s.name,"Предварительная проверка завершена. Установка не выполнялась.");
+ if(preview){const s=preview.summary,pv=panel(s.name,"Предварительная проверка завершена. Содержимое не запускалось.");
  pv.append(el("p","Версия: "+s.dependencies.minecraft+" · файлов для получения: "+s.required_downloads+" · overrides: "+s.overrides+" · исполняемых JAR: "+s.contains_executable_mods),
            el("p","SHA-256: "+preview.archive_sha256),el("p","Необязательные файлы: "+preview.optional_paths.length));
- if(preview.optional_paths.length){const ul=el("ul");for(const path of preview.optional_paths.slice(0,20))ul.append(el("li",path));pv.append(ul);if(preview.optional_paths.length>20)pv.append(el("p","Показаны первые 20."))}
- pv.append(el("p","Подтверждение установки не доступно в этом интерфейсе. Содержимое не запускалось."),but("Закрыть предпросмотр",()=>{preview=null;render()}));root.append(pv)}
+ for(const path of preview.optional_paths.slice(0,100)){const check=el("input");check.type="checkbox";check.checked=chosenOptional.has(path);check.onchange=()=>{if(check.checked)chosenOptional.add(path);else chosenOptional.delete(path);prepared=null;render()};const label=el("label",path);label.prepend(check);pv.append(label)}
+ if(preview.optional_paths.length>100)pv.append(el("p","Первые 100 необязательных файлов доступны для выбора в этом прототипе; остальные не включаются автоматически."));
+ pv.append(but("Подготовить точный план",async()=>{if(cacheBusy)return;cacheBusy=true;try{prepared=await api("/api/cache-plan","POST",{preview_id:preview.preview_id,selected_optional:[...chosenOptional]});render();notify("План проверен. Скачивание ещё не выполнялось.")}catch(e){notify(e.message)}finally{cacheBusy=false}},true));
+ if(prepared){const p=panel("Подтверждение плана","Зафиксированы снимок архива, выбранные файлы, размеры и контрольные суммы.");
+ p.append(el("p","Уникальных файлов: "+prepared.unique_files+" · байт: "+prepared.declared_total_bytes+" · требуют проверки источника: "+prepared.source_review_count),el("p","Отпечаток плана: "+prepared.fingerprint));
+ if(!state.cache_jobs_enabled)p.append(el("p","В этой версии загрузка отключена. План сохранён, но начать загрузку нельзя."));
+ else {const accepted=el("input"),download=el("input");accepted.type="checkbox";download.type="checkbox";const a=el("label","Понимаю, что моды содержат сторонний исполняемый код.");a.prepend(accepted);const d=el("label","Разрешаю запросы только к одобренным публичным источникам для этого плана.");d.prepend(download);
+ const start=but("Подтвердить и подготовить файлы",async()=>{if(cacheBusy||!accepted.checked||!download.checked)return;cacheBusy=true;try{const result=await api("/api/cache-start","POST",{plan_id:prepared.plan_id,confirmation:prepared.confirmation,fingerprint:prepared.fingerprint,acknowledge_untrusted_content:true,allow_public_downloads:true});prepared=null;preview=null;chosenOptional.clear();await refresh();navigate("downloads");notify("Задание принято. Запуск игры недоступен.")}catch(e){notify(e.message)}finally{cacheBusy=false}},true);
+ start.disabled=true;accepted.onchange=download.onchange=()=>{start.disabled=!(accepted.checked&&download.checked)};p.append(a,d,start)}
+ p.append(but("Отменить план",async()=>{try{await api("/api/cache-plan-cancel","POST",{plan_id:prepared.plan_id,confirmation:prepared.confirmation});prepared=null;render();notify("План отменён.")}catch(e){notify(e.message)}}));pv.append(p)}
+ pv.append(but("Закрыть предпросмотр",()=>{preview=null;prepared=null;chosenOptional.clear();render()}));root.append(pv)}
 }
 function profile(root){const p=panel("Аккаунт Minecraft Java","Microsoft и проверка лицензии не подключены. Локальный профиль не заменяет право на игру.");const input=el("input");input.value=state.profile?.nickname??"";input.placeholder="Локальный ник";input.maxLength=16;const label=el("label","Локальный ник");label.append(input);p.append(label,but("Сохранить локальный профиль",async()=>{try{await api("/api/local-profile","POST",{nickname:input.value});await refresh();notify("Профиль сохранён.")}catch(e){notify(e.message)}},true));root.append(p)}
-function jobs(root){const p=panel("Локальная история подготовки","Показываются реальные сохранённые задания приложения. Сетевой загрузчик и управление очередью пока не подключены.");if(!state.jobs.length)p.append(el("p","Заданий нет."));else for(const job of state.jobs){p.append(el("p",stateNames[job.status]||"Неизвестное состояние"))};root.append(p)}
+function jobs(root){const p=panel("Локальная история подготовки","Реальные сохранённые задания. Проверка файлов не означает, что игра установлена или может запускаться.");
+ const active=state.active_cache_job;
+ if(active){const a=panel(active.phase==="staging"?"Атомарная подготовка сборки":"Получение проверяемых файлов",active.cancel_requested?"Запрошена отмена.":"Задание выполняется.");if(active.progress)a.append(el("p",active.progress.path+" · "+active.progress.completed_bytes+" / "+active.progress.total_bytes+" байт"));
+ if(active.phase==="acquiring"&&!active.cancel_requested)a.append(but("Отменить",async()=>{try{await api("/api/cache-cancel","POST",{job_id:active.job_id});await refresh();notify("Отмена запрошена.")}catch(e){notify(e.message)}}));
+ else if(active.phase==="staging")a.append(el("p","Финальная фиксация не прерывается, чтобы сохранить целостность."));p.append(a)}
+ if(!state.jobs.length)p.append(el("p","Заданий нет."));else for(const job of state.jobs){const status=job.download_status==="cancelled"?"cancelled":job.status;p.append(el("p",stateNames[status]||"Неизвестное состояние"))};root.append(p)}
 function selectField(caption,current,choices){
  const select=el("select");for(const [value,title] of choices){const o=el("option",title);o.value=value;select.append(o)}
  select.value=current??"";const label=el("label",caption);label.append(select);return {label,select}

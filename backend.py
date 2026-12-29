@@ -25,9 +25,10 @@ except ImportError:
 
 import planner
 import staging
+from download_jobs import DownloadBackendMixin, DOWNLOAD_SCHEMA
 from metadata import VERSION_ID
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 APPLICATION_ID = 0x4C554D49
 MAX_INSTANCES = 1000
 MAX_PREVIEWS = 100
@@ -104,7 +105,7 @@ CREATE TABLE jobs(
 );
 """
 
-class Backend:
+class Backend(DownloadBackendMixin):
     """One process per app-owned root. Native picker/IPC is not wired yet."""
     def __init__(self,root,*,clock=time.time):
         require(sys.platform.startswith("linux") and fcntl is not None,
@@ -216,9 +217,14 @@ class Backend:
             objects=self.conn.execute("SELECT count(*) FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").fetchone()[0]
             require(objects==0,"unrecognized existing database; not modified")
             with self._transaction():
-                for statement in SCHEMA.strip().split(";"):
+                for statement in (SCHEMA+DOWNLOAD_SCHEMA).strip().split(";"):
                     if statement.strip():self.conn.execute(statement)
                 self.conn.execute(f"PRAGMA application_id={APPLICATION_ID}")
+                self.conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
+        elif version_number==1 and app_id==APPLICATION_ID:
+            with self._transaction():
+                for statement in DOWNLOAD_SCHEMA.strip().split(";"):
+                    if statement.strip():self.conn.execute(statement)
                 self.conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
         else:
             require(version_number==SCHEMA_VERSION and app_id==APPLICATION_ID,"unsupported existing database schema")
@@ -232,6 +238,7 @@ class Backend:
                 self.conn.execute("UPDATE jobs SET status='recovery-required',reason='INTERRUPTED',updated_at=? WHERE id=?",(self._now(),row["id"]))
                 self.conn.execute("UPDATE previews SET status='recovery-required' WHERE id=?",(row["preview_id"],))
                 self.conn.execute("UPDATE instances SET status='recovery-required' WHERE id=?",(row["instance_id"],))
+                self.conn.execute("UPDATE download_plans SET status='recovery-required',phase='done',reason='INTERRUPTED' WHERE job_id=? AND status='claimed'",(row["id"],))
 
     def profile(self):
         row=self.conn.execute("SELECT id,nickname,created_at,updated_at FROM profiles WHERE singleton=1").fetchone()
@@ -252,8 +259,9 @@ class Backend:
         return [{**dict(row),"launch_ready":False} for row in rows]
 
     def list_jobs(self):
-        rows=self.conn.execute("SELECT id,preview_id,instance_id,status,reason,created_at,updated_at "
-                               "FROM jobs ORDER BY created_at,id LIMIT ?",(MAX_JOBS,)).fetchall()
+        rows=self.conn.execute("SELECT jobs.id,jobs.preview_id,jobs.instance_id,jobs.status,jobs.reason,jobs.created_at,jobs.updated_at, "
+                               "download_plans.status AS download_status,download_plans.phase AS download_phase "
+                               "FROM jobs LEFT JOIN download_plans ON download_plans.job_id=jobs.id ORDER BY jobs.created_at,jobs.id LIMIT ?",(MAX_JOBS,)).fetchall()
         return [dict(row) for row in rows]
 
     def _room(self,table,limit):

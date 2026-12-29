@@ -17,6 +17,8 @@ import backend
 import planner
 import staging
 import public_metadata
+import download_cache
+from download_jobs import Coordinator
 
 MAX_BODY=8192
 MAX_ASSET=512*1024
@@ -111,8 +113,9 @@ class LocalServer(HTTPServer):
     # No wildcard bind or network interface choice. Single request at a time;
     # SQLite backend stays in the creating thread.
     allow_reuse_address=False
-    def __init__(self,app,*,picker=native_picker,assets=None,clock=time.monotonic,ttl=SESSION_SECONDS,public_client=None):
+    def __init__(self,app,*,picker=native_picker,assets=None,clock=time.monotonic,ttl=SESSION_SECONDS,public_client=None,download_transport=None):
         self.app=app;self.picker=picker;self.clock=clock;self.public_client=public_client
+        self.coordinator=Coordinator(app,download_transport) if download_transport is not None else None
         self.session,token=Session.create(clock,ttl)
         self.assets=load_assets() if assets is None else assets
         super().__init__(("127.0.0.1",0),Handler)
@@ -120,6 +123,10 @@ class LocalServer(HTTPServer):
         self.origin="http://"+self.expected_host
         # Do not log. One local stdout URL is returned by CLI to the owner.
         self.bootstrap_url=self.origin+"/#session="+token
+    def server_close(self):
+        try:
+            if self.coordinator is not None:self.coordinator.close()
+        finally:super().server_close()
     def get_request(self):
         connection,address=super().get_request()
         connection.settimeout(4)
@@ -202,11 +209,28 @@ class Handler(BaseHTTPRequestHandler):
             self._authorize()
             app=self.server.app
             if self.command=="GET" and self.path=="/api/state":
+                active=self.server.coordinator.drain() if self.server.coordinator is not None else None
                 self._json(200,{"profile":app.profile(),"instances":app.list_instances(),
                                 "jobs":app.list_jobs(),"launch_ready":False,"platform":"linux-preview",
-                                "public_metadata_enabled":self.server.public_client is not None});return
+                                "public_metadata_enabled":self.server.public_client is not None,
+                                "cache_jobs_enabled":self.server.coordinator is not None,"active_cache_job":active});return
             if self.command!="POST":raise ApiError(404,"NOT_FOUND")
             body=self._json_request()
+            if self.path in ("/api/cache-plan","/api/cache-start","/api/cache-cancel","/api/cache-plan-cancel"):
+                coordinator=self.server.coordinator
+                if self.path=="/api/cache-plan":
+                    if set(body)!={"preview_id","selected_optional"} or not isinstance(body["preview_id"],str) or not isinstance(body["selected_optional"],list) or not all(isinstance(x,str) for x in body["selected_optional"]):raise ApiError(400,"INVALID_CACHE_REQUEST")
+                    value=app.prepare_download_plan(**body)
+                    self._json(200,value);return
+                if self.path=="/api/cache-plan-cancel":
+                    if set(body)!={"plan_id","confirmation"} or not all(isinstance(x,str) for x in body.values()):raise ApiError(400,"INVALID_CACHE_REQUEST")
+                    self._json(200,app.cancel_download_plan(**body));return
+                if coordinator is None:raise ApiError(503,"CACHE_JOBS_DISABLED")
+                if self.path=="/api/cache-start":
+                    if set(body)!={"plan_id","confirmation","fingerprint","acknowledge_untrusted_content","allow_public_downloads"} or not all(isinstance(body[k],str) for k in ("plan_id","confirmation","fingerprint")) or body["acknowledge_untrusted_content"] is not True or body["allow_public_downloads"] is not True:raise ApiError(400,"INVALID_CACHE_REQUEST")
+                    self._json(202,coordinator.start(**body));return
+                if set(body)!={"job_id"} or not isinstance(body["job_id"],str):raise ApiError(400,"INVALID_CACHE_REQUEST")
+                self._json(200,coordinator.cancel(body["job_id"]));return
             if self.path in ("/api/catalog-search","/api/catalog-project","/api/catalog-versions","/api/minecraft-versions"):
                 client=self.server.public_client
                 if client is None:raise ApiError(503,"PUBLIC_METADATA_DISABLED")
@@ -243,13 +267,15 @@ class Handler(BaseHTTPRequestHandler):
                 if selected is None:
                     self._json(200,{"status":"cancelled"});return
                 result=app.preview_import(selected)
-                # There is intentionally no confirm/install HTTP endpoint. The
-                # private local CLI confirmation never enters web response/logs.
+                # Original local CLI confirmation remains private. New cache plan
+                # has a separate one-use token bound to exact selected content.
                 preview={k:result[k] for k in ("preview_id","archive_sha256","expires_at","summary","optional_paths","status","launch_ready")}
                 self._json(200,preview);return
             raise ApiError(404,"NOT_FOUND")
         except ApiError as error:
             self._json(error.status,{"error":error.code})
+        except download_cache.DownloadError as error:
+            self._json(400,{"error":error.code})
         except public_metadata.NetworkError as error:
             if error.code=="RATE_LIMITED":status=429
             elif error.code in ("NETWORK_UNAVAILABLE","PROVIDER_UNAVAILABLE","REQUEST_TIMEOUT"):status=503
