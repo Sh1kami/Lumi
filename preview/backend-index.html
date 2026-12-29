@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumi · Локальный прототип</title><link rel="stylesheet" href="/style.css"></head>
+<body><div class="shell"><aside><button class="brand" data-view="home" aria-label="Главная"><span class="bunny" aria-hidden="true">♡</span><strong>Lumi</strong></button>
+<nav aria-label="Лаунчер"><button data-view="home">⌂ <span>Главная</span></button><button data-view="library">▤ <span>Мои сборки</span></button><button data-view="catalog">◉ <span>Каталог</span></button><button data-view="downloads">⇩ <span>Загрузки</span></button></nav><div class="spacer"></div>
+<nav aria-label="Настройки"><button data-view="settings">⚙ <span>Настройки</span></button><button data-view="profile">♙ <span>Аккаунты</span></button></nav></aside>
+<main><header><h1 id="heading">Главная</h1><span class="badge">Локальный Linux-прототип</span></header><p id="notice" role="status" aria-live="polite"></p><section id="viewport" aria-labelledby="heading"></section></main></div>
+<dialog id="create"><form id="newForm"><h2>Создать черновик сборки</h2><p>Черновик сохраняется в локальной базе; игра пока не устанавливается.</p><label>Название<input name="name" required maxlength="80" autocomplete="off"></label><label>Версия Minecraft<input name="game_version" required maxlength="64"></label><label>Загрузчик<select name="loader"><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option><option value="quilt">Quilt</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option></select></label><label>Версия загрузчика<input name="loader_version" disabled maxlength="64"></label><div class="row"><button type="button" data-cancel>Отмена</button><button class="primary" type="submit">Создать</button></div><p id="formError" role="status"></p></form></dialog>
+<script type="module" src="/backend-app.mjs"></script></body></html>
