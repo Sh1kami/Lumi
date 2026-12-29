@@ -8,7 +8,9 @@ let token=params.get("session")||"";
 if(!/^[A-Za-z0-9_-]{43}$/.test(token))token="";
 history.replaceState(null,"",location.pathname); // never persist the bootstrap token
 let current="home", state=null, selected=null, preview=null, busy=false;
-const messages={SESSION_EXPIRED:"Сессия истекла. Откройте новую приватную ссылку из локальной программы.",SESSION_REQUIRED:"Нужна приватная ссылка локального приложения.",NATIVE_PICKER_UNAVAILABLE:"Нативное окно выбора файла недоступно в этой среде.",REQUEST_REJECTED:"Данные или архив отклонены проверкой.",LOCAL_OPERATION_FAILED:"Локальная операция не завершилась."};
+let catalogResult=null,catalogDetail=null,catalogVersions=null,mcVersions=null,publicBusy=false;
+let filters={query:"",project_type:"mod",game_version:null,loader:null};
+const messages={SESSION_EXPIRED:"Сессия истекла. Откройте новую приватную ссылку из локальной программы.",SESSION_REQUIRED:"Нужна приватная ссылка локального приложения.",NATIVE_PICKER_UNAVAILABLE:"Нативное окно выбора файла недоступно в этой среде.",REQUEST_REJECTED:"Данные или архив отклонены проверкой.",LOCAL_OPERATION_FAILED:"Локальная операция не завершилась.",PUBLIC_METADATA_DISABLED:"Публичные запросы отключены.",RATE_LIMITED:"Достигнут лимит запросов. Попробуйте позже.",NETWORK_UNAVAILABLE:"Официальный источник сейчас недоступен.",PROVIDER_UNAVAILABLE:"Официальный источник сейчас недоступен.",REQUEST_TIMEOUT:"Источник не ответил вовремя.",INVALID_METADATA:"Ответ источника не прошёл проверку.",NOT_FOUND:"Проект или версия не найдены."};
 const notify=t=>$("#notice").textContent=t;
 function panel(title,note){const p=el("article",undefined,"surface");p.append(el("h2",title));if(note)p.append(el("p",note));return p}
 async function api(path,method="GET",body){
@@ -42,9 +44,40 @@ function library(root){const p=panel("Мои сборки","Реальные л�
 }
 function profile(root){const p=panel("Аккаунт Minecraft Java","Microsoft и проверка лицензии не подключены. Локальный профиль не заменяет право на игру.");const input=el("input");input.value=state.profile?.nickname??"";input.placeholder="Локальный ник";input.maxLength=16;const label=el("label","Локальный ник");label.append(input);p.append(label,but("Сохранить локальный профиль",async()=>{try{await api("/api/local-profile","POST",{nickname:input.value});await refresh();notify("Профиль сохранён.")}catch(e){notify(e.message)}},true));root.append(p)}
 function jobs(root){const p=panel("Локальная история подготовки","Показываются реальные сохранённые задания приложения. Сетевой загрузчик и управление очередью пока не подключены.");if(!state.jobs.length)p.append(el("p","Заданий нет."));else for(const job of state.jobs){p.append(el("p",stateNames[job.status]||"Неизвестное состояние"))};root.append(p)}
+function selectField(caption,current,choices){
+ const select=el("select");for(const [value,title] of choices){const o=el("option",title);o.value=value;select.append(o)}
+ select.value=current??"";const label=el("label",caption);label.append(select);return {label,select}
+}
+async function publicAction(endpoint,body,apply){
+ if(publicBusy)return;publicBusy=true;notify("Получаем публичные метаданные…");
+ try{const data=await api(endpoint,"POST",body);apply(data);render();notify("Метаданные получены. Скачивание не выполнялось.");}
+ catch(e){notify(e.message)}finally{publicBusy=false}
+}
+function catalog(root){
+ const p=panel("Каталог Modrinth","Только публичные описания, совместимость и версии. Никакие файлы не скачиваются; изображения и внешние ссылки не открываются автоматически.");
+ if(!state.public_metadata_enabled){p.append(el("p","Публичные запросы отключены. Для проверяемого локального режима запустите приложение с явным разрешением публичных метаданных."));root.append(p);return}
+ const q=el("input");q.maxLength=100;q.value=filters.query;q.placeholder="Название проекта";
+ const qLabel=el("label","Поиск");qLabel.append(q);
+ const type=selectField("Тип проекта",filters.project_type,[["mod","Моды"],["modpack","Сборки"],["resourcepack","Ресурспаки"],["shader","Шейдеры"]]);
+ const ver=el("input");ver.maxLength=80;ver.placeholder="Например 26.3";ver.value=filters.game_version??"";const verLabel=el("label","Версия Minecraft (необязательно)");verLabel.append(ver);
+ const loader=selectField("Загрузчик (необязательно)",filters.loader,[["","Любой"],["fabric","Fabric"],["quilt","Quilt"],["forge","Forge"],["neoforge","NeoForge"],["minecraft","Minecraft"],["iris","Iris"],["optifine","OptiFine"]]);
+ p.append(qLabel,type.label,verLabel,loader.label,but("Поиск в Modrinth",()=>{filters={query:q.value,project_type:type.select.value,game_version:ver.value.trim()||null,loader:loader.select.value||null};
+ publicAction("/api/catalog-search",filters,data=>{catalogResult=data;catalogDetail=null;catalogVersions=null})},true));
+ root.append(p);
+ if(catalogResult){const list=panel("Найдено: "+catalogResult.total,"Показано до 20 результатов официального API.");if(!catalogResult.items.length)list.append(el("p","По заданным фильтрам ничего не найдено."));
+ for(const item of catalogResult.items){const card=panel(item.title,item.description);card.append(el("p","Автор: "+item.author+" · загрузок: "+item.downloads),but("Сведения о проекте",()=>publicAction("/api/catalog-project",{project:item.id},v=>{catalogDetail=v;catalogVersions=null})));list.append(card)}root.append(list)}
+ if(catalogDetail){const d=panel(catalogDetail.title,catalogDetail.description);d.append(el("p","Лицензия: "+(catalogDetail.license??"не указана")),but("Совместимые версии",()=>publicAction("/api/catalog-versions",{project:catalogDetail.id,game_version:filters.game_version,loader:filters.loader},v=>catalogVersions=v)));root.append(d)}
+ if(catalogVersions){const v=panel("Версии проекта","Только метаданные файлов. Установка недоступна.");if(!catalogVersions.versions.length)v.append(el("p","Нет подходящих версий."));for(const item of catalogVersions.versions)v.append(el("p",item.name+" · "+item.number+" · "+item.channel+" · файлов: "+item.file_count));root.append(v)}
+}
+function settings(root){const p=panel("Настройки ядра","Проверка Java, запуск Minecraft, память и Windows-интеграция пока недоступны.");root.append(p);
+ const m=panel("Версии Minecraft","Явный запрос к официальному публичному манифесту Mojang. Не скачивает игру.");
+ if(state.public_metadata_enabled)m.append(but("Получить список версий",()=>publicAction("/api/minecraft-versions",{},v=>mcVersions=v),true));else m.append(el("p","Публичные запросы отключены."));
+ if(mcVersions){m.append(el("p","Записей в источнике: "+mcVersions.count));const ul=el("ul");for(const item of mcVersions.versions.slice(0,20))ul.append(el("li",item.id+" · "+item.type));m.append(ul)}
+ root.append(m)
+}
 function render(){for(const b of document.querySelectorAll("[data-view]")){if(b.dataset.view===current)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}$("#heading").textContent=titles[current];const root=$("#viewport");root.replaceChildren();root.className="stack";
  if(!state){root.append(panel("Локальное подключение недоступно",token?"Подключаемся к базе приложения…":messages.SESSION_REQUIRED));return}
- if(current==="home")home(root);else if(current==="library")library(root);else if(current==="profile")profile(root);else if(current==="downloads")jobs(root);else if(current==="catalog")root.append(panel("Каталог ещё не подключён","Нет поддельных результатов. Реальный каталог будет использовать официальный Modrinth API после подключения проверенного сетевого адаптера."));else root.append(panel("Настройки ядра","Проверка Java, запуск Minecraft, настройки памяти и Windows-интеграция пока недоступны."))}
+ if(current==="home")home(root);else if(current==="library")library(root);else if(current==="profile")profile(root);else if(current==="downloads")jobs(root);else if(current==="catalog")catalog(root);else settings(root)}
 for(const b of document.querySelectorAll("[data-view]"))b.onclick=()=>navigate(b.dataset.view);
 $("#newForm select").onchange=()=>{const input=$("#newForm input[name=loader_version]");input.disabled=$("#newForm select").value==="vanilla";if(input.disabled)input.value=""};
 $("[data-cancel]").onclick=()=>$("#create").close();

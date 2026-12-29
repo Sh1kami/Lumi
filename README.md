@@ -59,3 +59,7 @@ Completion gates: Windows clean build & install test, official auth and entitlem
 [Исходники отдельного сайта в ветке gh-pages](https://github.com/Sh1kami/Lumi/tree/gh-pages). Статическая страница подготовлена; публикация GitHub Pages для приватного репозитория пока недоступна на текущем плане. Исходники приложения остаются закрытыми.
 
 [Приватный предварительный релиз исходников v0.1.0-dev-preview.1](https://github.com/Sh1kami/Lumi/releases/tag/v0.1.0-dev-preview.1).
+
+## Текущий этап разработки
+
+[Stage 7: пользовательский доступ к публичным метаданным Minecraft и Modrinth](docs/STAGE7_PUBLIC_METADATA.md). Сеть отключена по умолчанию; реальные игровые загрузки, авторизация и запуск не реализованы.

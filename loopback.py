@@ -16,6 +16,7 @@ import time
 import backend
 import planner
 import staging
+import public_metadata
 
 MAX_BODY=8192
 MAX_ASSET=512*1024
@@ -110,8 +111,8 @@ class LocalServer(HTTPServer):
     # No wildcard bind or network interface choice. Single request at a time;
     # SQLite backend stays in the creating thread.
     allow_reuse_address=False
-    def __init__(self,app,*,picker=native_picker,assets=None,clock=time.monotonic,ttl=SESSION_SECONDS):
-        self.app=app;self.picker=picker;self.clock=clock
+    def __init__(self,app,*,picker=native_picker,assets=None,clock=time.monotonic,ttl=SESSION_SECONDS,public_client=None):
+        self.app=app;self.picker=picker;self.clock=clock;self.public_client=public_client
         self.session,token=Session.create(clock,ttl)
         self.assets=load_assets() if assets is None else assets
         super().__init__(("127.0.0.1",0),Handler)
@@ -202,9 +203,29 @@ class Handler(BaseHTTPRequestHandler):
             app=self.server.app
             if self.command=="GET" and self.path=="/api/state":
                 self._json(200,{"profile":app.profile(),"instances":app.list_instances(),
-                                "jobs":app.list_jobs(),"launch_ready":False,"platform":"linux-preview"});return
+                                "jobs":app.list_jobs(),"launch_ready":False,"platform":"linux-preview",
+                                "public_metadata_enabled":self.server.public_client is not None});return
             if self.command!="POST":raise ApiError(404,"NOT_FOUND")
             body=self._json_request()
+            if self.path in ("/api/catalog-search","/api/catalog-project","/api/catalog-versions","/api/minecraft-versions"):
+                client=self.server.public_client
+                if client is None:raise ApiError(503,"PUBLIC_METADATA_DISABLED")
+                if self.path=="/api/catalog-search":
+                    if set(body)!={"query","project_type","game_version","loader"} or not isinstance(body["query"],str) or not isinstance(body["project_type"],str) or any(body[k] is not None and not isinstance(body[k],str) for k in ("game_version","loader")):
+                        raise ApiError(400,"INVALID_CATALOG_REQUEST")
+                    value=client.modrinth_search(**body)
+                elif self.path=="/api/catalog-project":
+                    if set(body)!={"project"} or not isinstance(body["project"],str):raise ApiError(400,"INVALID_CATALOG_REQUEST")
+                    value=client.modrinth_project(body["project"])
+                elif self.path=="/api/catalog-versions":
+                    if set(body)!={"project","game_version","loader"} or not isinstance(body["project"],str) or any(body[k] is not None and not isinstance(body[k],str) for k in ("game_version","loader")):
+                        raise ApiError(400,"INVALID_CATALOG_REQUEST")
+                    value=client.modrinth_versions(**body)
+                else:
+                    if body:raise ApiError(400,"INVALID_METADATA_REQUEST")
+                    value=client.minecraft_versions()
+                self.server.session.validate(self._single("Authorization"),self.server.clock)
+                self._json(200,value);return
             if self.path=="/api/drafts":
                 if set(body)!={"name","game_version","loader","loader_version"} or not all(isinstance(x,str) for x in body.values()):
                     raise ApiError(400,"INVALID_DRAFT")
@@ -229,6 +250,13 @@ class Handler(BaseHTTPRequestHandler):
             raise ApiError(404,"NOT_FOUND")
         except ApiError as error:
             self._json(error.status,{"error":error.code})
+        except public_metadata.NetworkError as error:
+            if error.code=="RATE_LIMITED":status=429
+            elif error.code in ("NETWORK_UNAVAILABLE","PROVIDER_UNAVAILABLE","REQUEST_TIMEOUT"):status=503
+            elif error.code=="NOT_FOUND":status=404
+            elif error.code.startswith("INVALID_") and error.code not in ("INVALID_METADATA","INVALID_HTTP_RESPONSE","INVALID_CONTENT_TYPE"):status=400
+            else:status=502
+            self._json(status,{"error":error.code})
         except (backend.BackendError,planner.InvalidPack,staging.InstallError,ValueError,TypeError):
             self._json(400,{"error":"REQUEST_REJECTED"})
         except Exception:
@@ -247,9 +275,11 @@ class Handler(BaseHTTPRequestHandler):
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--root",type=Path,required=True)
+    p.add_argument("--enable-public-metadata",action="store_true",help="allow explicit read-only official public catalog requests")
     args=p.parse_args(argv)
     try:
-        with backend.Backend(args.root) as app,LocalServer(app) as server:
+        client=public_metadata.PublicClient() if args.enable_public_metadata else None
+        with backend.Backend(args.root) as app,LocalServer(app,public_client=client) as server:
             print("Open this private local URL once: "+server.bootstrap_url,flush=True)
             server.serve_forever()
     except KeyboardInterrupt:return 0
