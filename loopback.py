@@ -27,8 +27,11 @@ SESSION_SECONDS=15*60
 STATIC={
     "/":("backend-index.html","text/html; charset=utf-8"),
     "/style.css":("style.css","text/css; charset=utf-8"),
+    "/backend-style.css":("backend-style.css","text/css; charset=utf-8"),
     "/backend-app.mjs":("backend-app.mjs","text/javascript; charset=utf-8"),
 }
+OPTIONAL_ART_SHA256="aafed6473ef1a5520f890997322c7edebdcc419b8ea5d573459a9f967df65e6e"
+OPTIONAL_ART_SIZE=210624
 CSP=("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
      "connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
 
@@ -72,6 +75,15 @@ def load_assets():
                 payload=stream.read(MAX_ASSET+1)
                 if len(payload)!=size:raise ValueError("static asset size mismatch")
             assets[route]=(mime,payload)
+        # Fixed, source-owned optional artwork only. No arbitrary path or network.
+        try:stream,size=staging.regular_read(fd,"hero.webp")
+        except FileNotFoundError:pass
+        else:
+            with stream:
+                if size==OPTIONAL_ART_SIZE and size<=MAX_ASSET:
+                    payload=stream.read(MAX_ASSET+1)
+                    if len(payload)==size and hmac.compare_digest(hashlib.sha256(payload).hexdigest(),OPTIONAL_ART_SHA256):
+                        assets["/hero.webp"]=("image/webp",payload)
         return assets
     finally:
         import os

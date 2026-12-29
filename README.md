@@ -80,3 +80,5 @@ Completion gates: Windows clean build & install test, official auth and entitlem
 [Stage 11: явное подключение загрузок Modrinth](docs/STAGE11_PUBLIC_DOWNLOAD_TRANSPORT.md). 258 Python и 6 Node тестов прошли; опциональный сетевой транспорт выключен по умолчанию. Реальные скачивания и запуск Minecraft ещё не проверялись.
 
 [Stage 12: границы установки на Windows](docs/STAGE12_WINDOWS_STAGING_BOUNDARY.md). 272 Python и 6 Node тестов прошли; подготовлена проверка путей, реальная нативная установка ещё не реализована.
+
+[Stage 13: переработка локального интерфейса](docs/STAGE13_APP_VISUAL.md). 275 Python и 6 Node тестов, четыре реальных браузерных сценария (320/430/800/1440 px) прошли. Темы, навигация, локальные сборки и импорт проверены на синтетических данных; нативный Windows-инсталлятор и запуск игры пока не готовы.

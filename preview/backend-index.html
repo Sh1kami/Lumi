@@ -1,9 +1,24 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lumi · Локальный прототип</title><link rel="stylesheet" href="/style.css"></head>
-<body><div class="shell"><aside><button class="brand" data-view="home" aria-label="Главная"><span class="bunny" aria-hidden="true">♡</span><strong>Lumi</strong></button>
-<nav aria-label="Лаунчер"><button data-view="home">⌂ <span>Главная</span></button><button data-view="library">▤ <span>Мои сборки</span></button><button data-view="catalog">◉ <span>Каталог</span></button><button data-view="downloads">⇩ <span>Загрузки</span></button></nav><div class="spacer"></div>
-<nav aria-label="Настройки"><button data-view="settings">⚙ <span>Настройки</span></button><button data-view="profile">♙ <span>Аккаунты</span></button></nav></aside>
-<main><header><h1 id="heading">Главная</h1><span class="badge">Локальный Linux-прототип</span></header><p id="notice" role="status" aria-live="polite"></p><section id="viewport" aria-labelledby="heading"></section></main></div>
-<dialog id="create"><form id="newForm"><h2>Создать черновик сборки</h2><p>Черновик сохраняется в локальной базе; игра пока не устанавливается.</p><label>Название<input name="name" required maxlength="80" autocomplete="off"></label><label>Версия Minecraft<input name="game_version" required maxlength="64"></label><label>Загрузчик<select name="loader"><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option><option value="quilt">Quilt</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option></select></label><label>Версия загрузчика<input name="loader_version" disabled maxlength="64"></label><div class="row"><button type="button" data-cancel>Отмена</button><button class="primary" type="submit">Создать</button></div><p id="formError" role="status"></p></form></dialog>
+<title>Lumi · Локальный прототип</title><link rel="stylesheet" href="/backend-style.css"></head>
+<body><div class="shell">
+<aside class="rail" aria-label="Навигация Lumi">
+<button class="brand" data-view="home" aria-label="Главная"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M12 16C6 8 9 2 12 6l5 10m7 0c6-8 3-14 0-10l-5 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 24c0-6 4-10 10-10s10 4 10 10-4 9-10 9-10-3-10-9Z" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="23" r="1.5" fill="currentColor"/><circle cx="22" cy="23" r="1.5" fill="currentColor"/><path d="m16 27 2 1 2-1" stroke="currentColor" stroke-linecap="round"/></svg></span><strong>Lumi<span class="brand-accent">.</span></strong></button>
+<p class="nav-caption">ПРОСТРАНСТВО</p>
+<nav aria-label="Лаунчер">
+<button data-view="home" aria-label="Главная"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/></svg><span>Главная</span></button>
+<button data-view="library" aria-label="Мои сборки"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM7 3h10M8 10h8M8 14h6"/></svg><span>Мои сборки</span></button>
+<button data-view="catalog" aria-label="Каталог"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M8 11h6m-3-3v6"/></svg><span>Каталог</span></button>
+<button data-view="downloads" aria-label="Загрузки"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 20h16"/></svg><span>Загрузки</span></button>
+</nav>
+<div class="spacer"></div><p class="nav-caption">НАСТРОЙКИ</p>
+<nav aria-label="Настройки">
+<button data-view="settings" aria-label="Настройки"><svg viewBox="0 0 24 24"><path d="M5 5v14M12 5v14M19 5v14M2 9h6m1 6h6m1-6h6"/></svg><span>Настройки</span></button>
+<button data-view="profile" aria-label="Аккаунты"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Аккаунты</span></button>
+</nav>
+<div class="rail-status"><span class="status-dot" aria-hidden="true"></span><span><strong id="rail-mode">Локальный режим</strong><small id="rail-profile">Профиль не задан</small></span></div>
+</aside>
+<main><header class="topline"><div><p class="section-kicker">LUMI / JAVA EDITION</p><h1 id="heading">Главная</h1></div><span class="badge"><span class="status-dot" aria-hidden="true"></span> Linux-прототип</span></header><p id="notice" role="status" aria-live="polite"></p><section id="viewport" aria-labelledby="heading"></section></main>
+</div>
+<dialog id="create" aria-labelledby="create-title"><form id="newForm"><h2 id="create-title">Создать черновик сборки</h2><p>Черновик сохраняется в локальной базе; игра пока не устанавливается.</p><label>Название<input name="name" required maxlength="80" autocomplete="off"></label><label>Версия Minecraft<input name="game_version" required maxlength="64"></label><label>Загрузчик<select name="loader"><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option><option value="quilt">Quilt</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option></select></label><label>Версия загрузчика<input name="loader_version" disabled maxlength="64"></label><div class="row"><button type="button" data-cancel>Отмена</button><button class="primary" type="submit">Создать</button></div><p id="formError" role="status"></p></form></dialog>
 <script type="module" src="/backend-app.mjs"></script></body></html>
