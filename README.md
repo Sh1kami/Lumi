@@ -70,3 +70,5 @@ Completion gates: Windows clean build & install test, official auth and entitlem
 [Stage 9: постоянное подтверждение плана и очередь подготовки файлов](docs/STAGE9_DURABLE_DOWNLOAD_JOBS.md). 216 Python + 6 Node тестов прошли локально; реальный сетевой транспорт и запуск игры по-прежнему отключены в приложении.
 
 [Stage 10: версия, поддержка, обратная связь и защита обновлений](docs/STAGE10_ABOUT_UPDATES.md). Проверено 250 Python и 6 Node тестов; публичный сайт и подписанный Windows-релиз пока недоступны, установка обновлений отключена.
+
+[Stage 11: явное подключение загрузок Modrinth](docs/STAGE11_PUBLIC_DOWNLOAD_TRANSPORT.md). 258 Python и 6 Node тестов прошли; опциональный сетевой транспорт выключен по умолчанию. Реальные скачивания и запуск Minecraft ещё не проверялись.

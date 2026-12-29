@@ -156,13 +156,23 @@ class ArtifactStream:
 class NoRedirect(request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
 
+class BoundedReadStream:
+    """Read one available network chunk, not an accumulated 64 KiB buffer."""
+    def __init__(self,response):
+        self.response=response
+    def read(self,count):
+        need(type(count) is int and 0<count<=CHUNK,"INVALID_READ_SIZE")
+        return self.response.read1(count)
+
 class HttpsArtifactTransport:
     """Normal system TLS, fixed public GET, no credentials or redirects."""
     def __init__(self):
-        self.opener=request.build_opener(NoRedirect(),request.HTTPSHandler(context=ssl.create_default_context()))
+        self.opener=request.build_opener(request.ProxyHandler({}),NoRedirect(),
+            request.HTTPSHandler(context=ssl.create_default_context()))
     @contextlib.contextmanager
     def open(self,url,*,timeout):
         need(approved_cdn_url(url),"UNAPPROVED_SOURCE")
+        need(type(timeout) in (int,float) and 0<timeout<=SOCKET_TIMEOUT,"INVALID_TIMEOUT")
         req=request.Request(url,method="GET",headers={"User-Agent":UA,"Accept":"application/octet-stream",
                                                      "Accept-Encoding":"identity"})
         try:
@@ -173,7 +183,7 @@ class HttpsArtifactTransport:
             return
         except (error.URLError,OSError,TimeoutError,http.client.HTTPException) as e:
             raise DownloadError("NETWORK_UNAVAILABLE") from e
-        with handle:yield ArtifactStream(handle.geturl(),handle.status,tuple(handle.headers.items()),handle)
+        with handle:yield ArtifactStream(handle.geturl(),handle.status,tuple(handle.headers.items()),BoundedReadStream(handle))
 
 class RateBudget:
     def __init__(self,clock=time.monotonic):

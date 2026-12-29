@@ -307,10 +307,13 @@ class Handler(BaseHTTPRequestHandler):
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--root",type=Path,required=True)
     p.add_argument("--enable-public-metadata",action="store_true",help="allow explicit read-only official public catalog requests")
+    p.add_argument("--enable-public-pack-downloads",action="store_true",
+        help="allow explicitly confirmed verified public Modrinth pack content; no launch or background download")
     args=p.parse_args(argv)
     try:
         client=public_metadata.PublicClient() if args.enable_public_metadata else None
-        with backend.Backend(args.root) as app,LocalServer(app,public_client=client) as server:
+        transport=download_cache.HttpsArtifactTransport() if args.enable_public_pack_downloads else None
+        with backend.Backend(args.root) as app,LocalServer(app,public_client=client,download_transport=transport) as server:
             print("Open this private local URL once: "+server.bootstrap_url,flush=True)
             server.serve_forever()
     except KeyboardInterrupt:return 0
