@@ -17,6 +17,7 @@ import backend
 import planner
 import staging
 import public_metadata
+import about_updates
 import download_cache
 from download_jobs import Coordinator
 
@@ -212,10 +213,14 @@ class Handler(BaseHTTPRequestHandler):
                 active=self.server.coordinator.drain() if self.server.coordinator is not None else None
                 self._json(200,{"profile":app.profile(),"instances":app.list_instances(),
                                 "jobs":app.list_jobs(),"launch_ready":False,"platform":"linux-preview",
-                                "public_metadata_enabled":self.server.public_client is not None,
+                                "public_metadata_enabled":self.server.public_client is not None,"about":about_updates.about(app),
                                 "cache_jobs_enabled":self.server.coordinator is not None,"active_cache_job":active});return
             if self.command!="POST":raise ApiError(404,"NOT_FOUND")
             body=self._json_request()
+            if self.path in ("/api/star-dismiss","/api/update-check"):
+                if body:raise ApiError(400,"INVALID_ABOUT_REQUEST")
+                value=about_updates.dismiss(app) if self.path=="/api/star-dismiss" else about_updates.current_update_status()
+                self._json(200,value);return
             if self.path in ("/api/cache-plan","/api/cache-start","/api/cache-cancel","/api/cache-plan-cancel"):
                 coordinator=self.server.coordinator
                 if self.path=="/api/cache-plan":

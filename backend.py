@@ -27,8 +27,9 @@ import planner
 import staging
 from download_jobs import DownloadBackendMixin, DOWNLOAD_SCHEMA
 from metadata import VERSION_ID
+from about_updates import PREF_SCHEMA
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 APPLICATION_ID = 0x4C554D49
 MAX_INSTANCES = 1000
 MAX_PREVIEWS = 100
@@ -217,13 +218,13 @@ class Backend(DownloadBackendMixin):
             objects=self.conn.execute("SELECT count(*) FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").fetchone()[0]
             require(objects==0,"unrecognized existing database; not modified")
             with self._transaction():
-                for statement in (SCHEMA+DOWNLOAD_SCHEMA).strip().split(";"):
+                for statement in (SCHEMA+DOWNLOAD_SCHEMA+PREF_SCHEMA).strip().split(";"):
                     if statement.strip():self.conn.execute(statement)
                 self.conn.execute(f"PRAGMA application_id={APPLICATION_ID}")
                 self.conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
-        elif version_number==1 and app_id==APPLICATION_ID:
+        elif version_number in (1,2) and app_id==APPLICATION_ID:
             with self._transaction():
-                for statement in DOWNLOAD_SCHEMA.strip().split(";"):
+                for statement in ((DOWNLOAD_SCHEMA if version_number==1 else "")+PREF_SCHEMA).strip().split(";"):
                     if statement.strip():self.conn.execute(statement)
                 self.conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
         else:

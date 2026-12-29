@@ -147,10 +147,11 @@ class JobTests(unittest.TestCase):
         self.assertEqual(self.app.list_instances()[0]["id"],work.instance_id)
     def test_migrate_v1_existing_rows_preserved(self):
         old=self.app.create_draft("Keep","26.3","vanilla");profile=self.app.save_local_profile("TestUser")
-        self.app.conn.execute("DROP TABLE download_plans");self.app.conn.execute("PRAGMA user_version=1")
+        self.app.conn.execute("DROP TABLE download_plans");self.app.conn.execute("DROP TABLE app_preferences");self.app.conn.execute("PRAGMA user_version=1")
         self.app.close();self.app=backend.Backend(self.root,clock=lambda:self.now)
         self.worker=dj.Coordinator(self.app,self.fake)
-        self.assertEqual(self.app.conn.execute("PRAGMA user_version").fetchone()[0],2)
+        self.assertEqual(self.app.conn.execute("PRAGMA user_version").fetchone()[0],3)
+        self.assertEqual(self.app.conn.execute("SELECT star_dismissed FROM app_preferences").fetchone()[0],0)
         self.assertEqual(self.app.list_instances()[0]["id"],old["id"]);self.assertEqual(self.app.profile()["id"],profile["id"])
         self.prepare()
     def test_plan_does_not_consume_preview_until_claim(self):

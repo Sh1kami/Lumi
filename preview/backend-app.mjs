@@ -85,7 +85,19 @@ function catalog(root){
  if(catalogDetail){const d=panel(catalogDetail.title,catalogDetail.description);d.append(el("p","Лицензия: "+(catalogDetail.license??"не указана")),but("Совместимые версии",()=>publicAction("/api/catalog-versions",{project:catalogDetail.id,game_version:filters.game_version,loader:filters.loader},v=>catalogVersions=v)));root.append(d)}
  if(catalogVersions){const v=panel("Версии проекта","Только метаданные файлов. Установка недоступна.");if(!catalogVersions.versions.length)v.append(el("p","Нет подходящих версий."));for(const item of catalogVersions.versions)v.append(el("p",item.name+" · "+item.number+" · "+item.channel+" · файлов: "+item.file_count));root.append(v)}
 }
-function settings(root){const p=panel("Настройки ядра","Проверка Java, запуск Minecraft, память и Windows-интеграция пока недоступны.");root.append(p);
+function externalLink(label,url){
+ const a=el("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a
+}
+function aboutPanel(root){
+ const p=panel("О Lumi","Версия "+state.about.version+" · локальный исходный прототип. Windows-пакеты пока не выпущены.");
+ const links=el("div",undefined,"row");
+ links.append(externalLink("GitHub","https://github.com/Sh1kami/Lumi"),externalLink("Релизы и загрузки","https://github.com/Sh1kami/Lumi/releases"),externalLink("Исходники сайта","https://github.com/Sh1kami/Lumi/tree/gh-pages"),externalLink("Сообщить об ошибке","https://github.com/Sh1kami/Lumi/issues/new?title=%5BBug%5D%20"),externalLink("Предложить идею","https://github.com/Sh1kami/Lumi/issues/new?title=%5BIdea%5D%20"));
+ p.append(links,el("p","Ссылки открываются только по вашему нажатию. Приватный репозиторий может требовать входа в GitHub. Публичный сайт пока недоступен."));
+ if(!state.about.star_reminder_dismissed){const row=el("div",undefined,"row");row.append(el("span","Нравится Lumi? Поддержите проект звездой на GitHub."),externalLink("Открыть GitHub","https://github.com/Sh1kami/Lumi"),but("Не показывать",async()=>{try{state.about=await api("/api/star-dismiss","POST",{});render()}catch(e){notify(e.message)}}));p.append(row)}
+ p.append(el("p","Автообновления отключены: нет утверждённого ключа подписи и подписанного установщика."),but("Проверить готовность обновлений",async()=>{try{await api("/api/update-check","POST",{});notify("Обновление недоступно: нет утверждённого подписанного пакета. Сеть не использовалась.")}catch(e){notify(e.message)}}));
+ root.append(p)
+}
+function settings(root){aboutPanel(root);const p=panel("Настройки ядра","Проверка Java, запуск Minecraft, память и Windows-интеграция пока недоступны.");root.append(p);
  const m=panel("Версии Minecraft","Явный запрос к официальному публичному манифесту Mojang. Не скачивает игру.");
  if(state.public_metadata_enabled)m.append(but("Получить список версий",()=>publicAction("/api/minecraft-versions",{},v=>mcVersions=v),true));else m.append(el("p","Публичные запросы отключены."));
  if(mcVersions){m.append(el("p","Записей в источнике: "+mcVersions.count));const ul=el("ul");for(const item of mcVersions.versions.slice(0,20))ul.append(el("li",item.id+" · "+item.type));m.append(ul)}
