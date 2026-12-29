@@ -1,26 +1,110 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
-<title>Lumi · Собери свой мир</title><meta name="description" content="Независимый лаунчер Minecraft Java Edition в разработке: локальная библиотека, проверка .mrpack и подготовка метаданных."><meta property="og:title" content="Lumi · Собери свой мир"><meta property="og:description" content="Независимый лаунчер Minecraft Java Edition в разработке."><meta property="og:type" content="website">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self';img-src 'self' data:;connect-src 'none';object-src 'none';base-uri 'none';form-action 'none'">
-<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="stylesheet" href="style.css"></head>
-<body><a class="skip" href="#main">К содержимому</a><header class="header wrap"><a href="#" class="brand" aria-label="Lumi, главная"><img src="icon.svg" alt="" width="38" height="38"><span>Lumi<span class="brand-dot">.</span></span></a><nav aria-label="Основное меню"><a href="#features">Возможности</a><a href="#preview">Интерфейс</a><a href="#faq">Вопросы</a></nav><a class="button button-small ghost" href="#status">Статус</a></header>
-<main id="main"><section class="hero wrap"><div class="hero-content"><div class="eyebrow"><span class="status-dot"></span> НЕЗАВИСИМЫЙ ЛАУНЧЕР В РАЗРАБОТКЕ</div><h1>Собери свой<br> <span>мир.</span></h1><p>Твой Minecraft Java Edition. Собственные сборки, уютный интерфейс и аккуратная организация модов — одна библиотека вместо десятка папок.</p><div class="actions"><a class="button primary" href="#preview">Посмотреть интерфейс <span aria-hidden="true">↗</span></a><a class="button ghost" href="https://github.com/Sh1kami/Lumi" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div><p class="hero-note">Текущий этап: локальный Linux-прототип. Установщик Windows, вход и запуск игры ещё не доступны.</p></div><div class="hero-art"><img src="hero.webp" width="1536" height="1024" alt="" fetchpriority="high"></div><div class="hero-orbit" aria-hidden="true"></div></section>
-<section class="preview-section wrap" id="preview" aria-labelledby="preview-title"><div class="section-heading"><div><p class="label">УЮТ В КАЖДОЙ ДЕТАЛИ</p><h2 id="preview-title">Твоя библиотека.</h2></div><p>Представление интерфейса ниже интерактивное; это не запуск игры и не реальные данные пользователя.</p></div>
-<div class="window" aria-label="Интерактивное представление локального интерфейса"><aside class="side"><a class="brand small-brand" href="#preview"><img src="icon.svg" alt="" width="32" height="32"><span>Lumi</span></a>
-<div class="tabs" role="tablist" aria-label="Разделы примера"><button type="button" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" data-tab="home"><span aria-hidden="true">⌂</span> Главная</button><button type="button" role="tab" id="tab-library" aria-controls="panel-library" aria-selected="false" tabindex="-1" data-tab="library"><span aria-hidden="true">▤</span> Мои сборки</button><button type="button" role="tab" id="tab-import" aria-controls="panel-import" aria-selected="false" tabindex="-1" data-tab="import"><span aria-hidden="true">⇩</span> Импорт</button><button type="button" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="false" tabindex="-1" data-tab="profile"><span aria-hidden="true">♙</span> Аккаунты</button></div><div class="side-bottom"><span class="mini-dot"></span> Локальный режим</div></aside><div class="window-content"><div class="window-top"><span>Представление интерфейса</span><span class="window-controls" aria-hidden="true">– &nbsp; □ &nbsp; ×</span></div>
-<div role="tabpanel" id="panel-home" aria-labelledby="tab-home"><div class="inside-hero"><p class="label">ГЛАВНАЯ</p><h3>Добро пожаловать<br>в Lumi.</h3><p>Локальные черновики и проверка архивов.</p><div class="inside-pills"><span>Мои сборки</span><span>Импорт .mrpack</span></div></div><div class="inside-row"><strong>Моя библиотека</strong><span>0 сборок · пример пустого состояния</span></div><div class="empty-card">Создай свою первую сборку. Данные останутся локальными.</div></div>
-<div role="tabpanel" id="panel-library" aria-labelledby="tab-library" hidden><p class="label">МОИ СБОРКИ</p><h3>Порядок вместо хаоса.</h3><p>Локальная база сохраняет черновики с постоянными идентификаторами и отдельными состояниями. Нет вымышленных установленных модов.</p><div class="empty-card">Имя, версия и загрузчик — реальные свойства будущего профиля.</div><div class="inside-row"><strong>Статус</strong><span>Сохранение черновиков реализовано</span></div></div>
-<div role="tabpanel" id="panel-import" aria-labelledby="tab-import" hidden><p class="label">ПРОВЕРКА .MRPACK</p><h3>Сначала проверка.</h3><p>Предпросмотр архива проверяет структуру, пути и метаданные. Локальный прототип открывает нативное окно выбора файла без передачи пути из браузера.</p><div class="empty-card">На этом сайте архивы не принимаются и не загружаются.</div><div class="inside-row"><strong>Статус</strong><span>Предпросмотр · установка отдельно</span></div></div>
-<div role="tabpanel" id="panel-profile" aria-labelledby="tab-profile" hidden><p class="label">АККАУНТЫ</p><h3>Только твой профиль.</h3><p>Сейчас можно хранить локальный ник для управления библиотекой. Он не подтверждает лицензию Minecraft.</p><div class="empty-card">Вход Microsoft и проверка права на игру пока не подключены.</div><div class="inside-row"><strong>Скины и плащи</strong><span>В разработке</span></div></div>
-</div></div></section>
-<section class="features wrap" id="features"><p class="label">ОТ ЧЕРНОВИКА ДО СОБСТВЕННОГО МИРА</p><h2>Всё по своим местам.</h2><div class="feature-grid">
-<article class="feature"><span class="feature-icon violet" aria-hidden="true">▧</span><div class="feature-status"><span></span> Локальный прототип</div><h3>Свои сборки</h3><p>У каждого черновика своё имя, версия, загрузчик и отдельное состояние. Локальные записи сохраняются между запусками.</p><button class="text-button" data-open="library">Посмотреть <span aria-hidden="true">→</span></button></article>
-<article class="feature"><span class="feature-icon teal" aria-hidden="true">⇩</span><div class="feature-status"><span></span> Предпросмотр</div><h3>Импорт Modrinth</h3><p>Архивы .mrpack анализируются до установки. Контрольные суммы и безопасные пути — часть планировщика.</p><button class="text-button" data-open="import">Посмотреть <span aria-hidden="true">→</span></button></article>
-<article class="feature"><span class="feature-icon pink" aria-hidden="true">✦</span><div class="feature-status planned"><span></span> В разработке</div><h3>Скины и плащи</h3><p>Планируется редактор, управление обликом и профиль Microsoft. Онлайн-синхронизация ещё не реализована.</p><button class="text-button" data-open="profile">Посмотреть <span aria-hidden="true">→</span></button></article>
-</div></section>
-<section class="status wrap" id="status"><div class="status-card"><div><p class="label">ТЕКУЩИЙ ЭТАП</p><h2>Разработка идёт.</h2><p>Пока это независимый локальный прототип. Предварительный исходный релиз доступен на GitHub. ZIP содержит исходный код, не установщик Windows.</p><div class="actions"><a class="button primary" href="https://github.com/Sh1kami/Lumi/releases/tag/v0.1.0-dev-preview.1" target="_blank" rel="noopener noreferrer">Исходный релиз ↗</a><a class="button ghost" href="https://github.com/Sh1kami/Lumi/archive/refs/tags/v0.1.0-dev-preview.1.zip" target="_blank" rel="noopener noreferrer">Скачать исходный ZIP</a></div></div><div class="checklist"><div><span class="check">✓</span> Локальные профили и черновики</div><div><span class="check">✓</span> Валидация .mrpack и метаданных</div><div><span class="check">✓</span> Локальный интерфейс и база</div><div><span class="pending">○</span> Windows, Microsoft, запуск Minecraft</div></div></div></section>
-<section class="faq wrap" id="faq"><div><p class="label">FAQ</p><h2>Частые вопросы.</h2></div><div class="faq-list">
-<details><summary>Нужна ли лицензия Minecraft? <span aria-hidden="true">+</span></summary><p>Да. Полная Java Edition требует официального права на игру. Локальный ник Lumi не заменяет лицензию. Вход Microsoft пока не реализован.</p></details>
-<details><summary>Можно ли уже импортировать сборки? <span aria-hidden="true">+</span></summary><p>Локальный Linux-прототип умеет предварительно проверять .mrpack. Подготовка файлов проверена на синтетических примерах; полноценная установка и запуск игры находятся в разработке.</p></details>
-<details><summary>Будет ли CurseForge и игра без интернета? <span aria-hidden="true">+</span></summary><p>CurseForge зависит от официального разрешения и доступности файлов. Офлайн-игра планируется только для владельца лицензии после законной подготовки игры; на текущем этапе её нет.</p></details>
-<details><summary>Когда появится версия для Windows? <span aria-hidden="true">+</span></summary><p>После реализации и проверки нативного ядра, авторизации и безопасной установки. Дату выпуска установщика Windows пока не объявляем.</p></details></div></section></main>
-<footer class="footer wrap"><a href="#" class="brand"><img src="icon.svg" alt="" width="33" height="33"><span>Lumi.</span></a><p>Независимый проект. Не связан с Mojang, Microsoft, Modrinth или CurseForge.</p><a href="https://github.com/Sh1kami/Lumi" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#main">Наверх ↑</a></footer><script src="site.js" defer></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Lumi — Собери свой мир</title>
+  <meta name="description" content="Независимый лаунчер Minecraft Java Edition в разработке. Посмотрите реальный интерфейс Lumi и скачайте исходный прототип.">
+  <meta property="og:title" content="Lumi — Собери свой мир">
+  <meta property="og:description" content="Локальная библиотека сборок, каталог Modrinth и проверка .mrpack.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sh1kami.github.io/Lumi/">
+  <meta property="og:image" content="https://sh1kami.github.io/Lumi/hero.webp">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self';img-src 'self' data:;connect-src 'none';object-src 'none';base-uri 'none';form-action 'none'">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">К содержимому</a>
+  <header class="nav-shell">
+    <div class="nav wrap">
+      <a class="brand" href="#top" aria-label="Lumi, главная"><img src="icon.svg" width="36" height="36" alt=""><span>Lumi<span class="dot">.</span></span></a>
+      <nav aria-label="Основная навигация"><a href="#product">Интерфейс</a><a href="#workflow">Как работает</a><a href="#faq">FAQ</a></nav>
+      <a class="nav-link" href="https://github.com/Sh1kami/Lumi" target="_blank" rel="noopener noreferrer">GitHub <svg class="arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero wrap" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> LUMI / MINECRAFT JAVA EDITION</p>
+        <h1 id="hero-title">Собери<br>свой <em>мир.</em></h1>
+        <p class="lead">Одна библиотека вместо десятка папок. Твои сборки, моды и настройки — в собственном лаунчере с тихой атмосферой и вниманием к деталям.</p>
+        <div class="actions">
+          <a class="button primary" href="#product">Посмотреть Lumi <svg class="arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
+          <a class="button secondary" href="https://github.com/Sh1kami/Lumi/releases/tag/v0.1.0-dev-preview.1" target="_blank" rel="noopener noreferrer">Исходный релиз <svg class="arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+        </div>
+        <p class="hero-note">В разработке • публичный исходный прототип • Windows-установщика пока нет</p>
+      </div>
+      <figure class="hero-visual">
+        <div class="hero-image"><img src="hero.webp" width="1536" height="1024" alt="Воксельный домик в цветущей сакуровой роще в сумерках" fetchpriority="high"></div>
+        <figcaption><span>01 / МИР LUMI</span><span>Оригинальная иллюстрация</span></figcaption>
+      </figure>
+    </section>
+
+    <div class="edition wrap" aria-label="Текущий статус продукта">
+      <div><span class="edition-label">ТЕКУЩИЙ РЕЛИЗ</span><strong>0.1.0-dev-preview.1</strong></div>
+      <div><span class="edition-label">ПЛАТФОРМА</span><strong>Локальный Linux-прототип</strong></div>
+      <a href="https://github.com/Sh1kami/Lumi/archive/refs/tags/v0.1.0-dev-preview.1.zip" target="_blank" rel="noopener noreferrer">Скачать исходный ZIP <svg class="arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg><small>Не является установщиком</small></a>
+    </div>
+
+    <section class="product wrap" id="product" aria-labelledby="product-title">
+      <div class="section-intro"><div><p class="eyebrow">02 / РЕАЛЬНЫЙ ИНТЕРФЕЙС</p><h2 id="product-title">Lumi<br>в работе.</h2></div><p>Это снимки работающего локального приложения Lumi с тестовыми данными, а не концепты будущих экранов. Снимки текущей ветки main; архив первого исходного релиза — более ранний снимок.</p></div>
+      <div class="product-gallery" aria-label="Галерея приложения">
+        <div class="gallery-controls">
+          <div class="gallery-tabs" aria-label="Выбрать экран">
+            <button type="button" data-screen="home" aria-pressed="true">Главная</button>
+            <button type="button" data-screen="library" aria-pressed="false">Сборки</button>
+            <button type="button" data-screen="catalog" aria-pressed="false">Каталог</button>
+            <button type="button" data-screen="settings" aria-pressed="false">Настройки</button>
+          </div>
+          <button class="zoom" id="zoom" type="button" aria-label="Увеличить снимок интерфейса">Увеличить <svg class="arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></button>
+        </div>
+        <figure class="product-shot">
+          <img id="product-image" src="screens/home.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Главная страница работающего локального прототипа Lumi">
+          <figcaption aria-live="polite"><span id="shot-title">Главная / локальная библиотека</span><span id="shot-description">Создание черновиков и проверка архивов .mrpack.</span></figcaption>
+        </figure>
+      </div>
+      <dialog id="viewer" aria-labelledby="viewer-title"><div class="viewer-head"><strong id="viewer-title">Снимок интерфейса Lumi</strong><button id="close-viewer" aria-label="Закрыть просмотр" type="button">×</button></div><img id="viewer-image" width="1440" height="900" alt=""></dialog>
+    </section>
+
+    <section class="workflow wrap" id="workflow" aria-labelledby="workflow-title">
+      <div class="workflow-intro"><p class="eyebrow">03 / ОТ ЧЕРНОВИКА ДО ИГРЫ</p><h2 id="workflow-title">Сначала порядок.<br>Потом игра.</h2><p>Функции добавляются постепенно. Мы показываем то, что уже существует, и отдельно отмечаем то, что ещё предстоит сделать.</p></div>
+      <ol class="steps">
+        <li><span class="step-number">01</span><div><div class="step-heading"><h3>Библиотека</h3><span class="state">Работает локально</span></div><p>Создавай сборки с отдельными именами, версиями и загрузчиками. Черновики сохраняются в локальной базе.</p><a href="#product" class="detail" data-open-screen="library">Посмотреть экран <svg class="arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a></div></li>
+        <li><span class="step-number">02</span><div><div class="step-heading"><h3>Импорт и каталог</h3><span class="state">Прототип</span></div><p>Проверь .mrpack до распаковки. Подготовлен опциональный Linux-режим получения публичных файлов Modrinth: контрольные суммы, подтверждение и отмена. Реальные сетевые загрузки ещё не проверены.</p><a href="#product" class="detail" data-open-screen="catalog">Посмотреть экран <svg class="arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a></div></li>
+        <li><span class="step-number">03</span><div><div class="step-heading"><h3>Своя внешность</h3><span class="state planned">В планах</span></div><p>Профиль Microsoft, скины, плащи и редактор — следующий этап. Локальный ник пока не подтверждает право на игру.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="release-section wrap" aria-labelledby="release-title">
+      <div class="release-band">
+        <div><p class="eyebrow">04 / СТАТУС ВЕРСИИ</p><h2 id="release-title">Давай строить дальше.</h2><p>Код открыт для просмотра на GitHub. Установщик Windows, подтверждение лицензии и запуск Minecraft ещё не готовы. Автообновление не включается без подписанного пакета.</p></div>
+        <div class="release-actions">
+          <a class="button primary" href="https://github.com/Sh1kami/Lumi/releases/tag/v0.1.0-dev-preview.1" target="_blank" rel="noopener noreferrer">Открыть релиз <svg class="arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+          <a class="button secondary" href="https://github.com/Sh1kami/Lumi/archive/refs/tags/v0.1.0-dev-preview.1.zip" target="_blank" rel="noopener noreferrer">Исходный ZIP <svg class="arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
+          <a href="https://github.com/Sh1kami/Lumi/issues/new?title=%5BBug%5D%20" target="_blank" rel="noopener noreferrer">Сообщить об ошибке <svg class="arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+          <a href="https://github.com/Sh1kami/Lumi/issues/new?title=%5BIdea%5D%20" target="_blank" rel="noopener noreferrer">Предложить идею <svg class="arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq wrap" id="faq" aria-labelledby="faq-title">
+      <div><p class="eyebrow">05 / ВОПРОСЫ</p><h2 id="faq-title">Прежде чем начать.</h2><p>Честно о том, что доступно сейчас.</p></div>
+      <div class="faq-list">
+        <details><summary>Можно уже играть через Lumi?<span aria-hidden="true">+</span></summary><p>Нет. Это исходный локальный прототип. Нативная установка Windows, Microsoft-вход и запуск Minecraft ещё не реализованы.</p></details>
+        <details><summary>Нужна ли лицензия Minecraft?<span aria-hidden="true">+</span></summary><p>Да, официальное право на Minecraft Java Edition. Локальный ник Lumi не заменяет лицензию.</p></details>
+        <details><summary>Что с импортом Modrinth и CurseForge?<span aria-hidden="true">+</span></summary><p>В локальном режиме реализован предварительный анализ .mrpack и проверяемая подготовка публичного содержимого Modrinth. CurseForge требует отдельного официального доступа; обхода ограничений не будет.</p></details>
+        <details><summary>Можно играть без интернета?<span aria-hidden="true">+</span></summary><p>Офлайн-режим планируется только после законной подготовки игры и подтверждения лицензии. Сейчас запуска игры нет.</p></details>
+        <details><summary>Как предложить идею проекта?<span aria-hidden="true">+</span></summary><p>Откройте GitHub Issues, войдите в свой аккаунт и отправьте сообщение сами. Lumi не публикует ничего от вашего имени.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="footer wrap">
+    <a class="brand" href="#top"><img src="icon.svg" width="34" height="34" alt=""><span>Lumi<span class="dot">.</span></span></a>
+    <p>Независимый проект. Не связан с Mojang, Microsoft, Modrinth или CurseForge.</p>
+    <div><a href="https://github.com/Sh1kami/Lumi" target="_blank" rel="noopener noreferrer">GitHub <svg class="arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a><a href="#top">Наверх <svg class="arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6 11l6-6 6 6"/></svg></a></div>
+  </footer>
+  <script src="site.js" defer></script>
+</body>
+</html>
