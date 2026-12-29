@@ -52,4 +52,10 @@ Completion gates: Windows clean build & install test, official auth and entitlem
 - Exact FEEL × Bunnii old full archive `b2f9552c730d51bf2573e38b0610fb2ed291db2948469d8a47a564b7db4da2e2` read through the prototype CLI: 294 required/0 optional/0 unsupported client, 219 overrides, 513 final planned paths, 171 executable mod JAR paths, 715,697,829 declared download bytes, 26.3 Fabric 0.20.1; no file downloaded/extracted.
 - 14 Python tests ran via stdin against exact source; PASS. 6 Node tests via stdin against state model; PASS. These test portable logic, not actual Windows. Browser preview actual entry still needs local render/smoke from writable environment; source logic has no live data or native launching. No dependencies installed. 
 - Browser UI source is actual proof-of-concept of creation, local profile, navigation, appearance controls; it does not use reference screenshots. Every blocked screen explicitly states status. Only browser local draft metadata persisted, no account secrets. Native app required for all game, provider, installation, 3D and account functionality. Motion profile currently simple transform transitions, not full spring or 165-Hz work. No full references match claim.
-- To materialize, read shared JSON file map and write UTF-8 files under new folder. Run `python -m unittest -v test_planner.py`, `node --test preview/instance.test.mjs`, `python -m http.server 8765 --bind 127.0.0.1 --directory preview`. Open loopback; no external network loaded. 
+- To materialize, read shared JSON file map and write UTF-8 files under new folder. Run `python -m unittest -v test_planner.py`, `node --test preview/instance.test.mjs`, `python -m http.server 8765 --bind 127.0.0.1 --directory preview`. Open loopback; no external network loaded.
+
+## Сайт проекта
+
+[Исходники отдельного сайта в ветке gh-pages](https://github.com/Sh1kami/Lumi/tree/gh-pages). Статическая страница подготовлена; публикация GitHub Pages для приватного репозитория пока недоступна на текущем плане. Исходники приложения остаются закрытыми.
+
+[Приватный предварительный релиз исходников v0.1.0-dev-preview.1](https://github.com/Sh1kami/Lumi/releases/tag/v0.1.0-dev-preview.1).
