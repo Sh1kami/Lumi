@@ -41,9 +41,9 @@ jobs:
           import sys
           import tempfile
 
-          EXPECTED_BLOB = "9be8a36f1b7072351e9ce13f11f6f59d8bfa0a30"
-          EXPECTED_SHA256 = "43f503b962ce77f248c92c245ae2e7935a352ee7436903554a714603a4c56669"
-          EXPECTED_LENGTH = 6198
+          EXPECTED_BLOB = "a2fb100e54b8de18810b5c7e27ef3fa4ad316aeb"
+          EXPECTED_SHA256 = "a035c5acd7d28ea36c0730eeec510fb9bccda457bae04df516e40c15a39fc561"
+          EXPECTED_LENGTH = 7706
           QA_PATH = "qa/windows_pure_smoke.py"
 
           def verify_controller(repo):
@@ -52,12 +52,12 @@ jobs:
               approved=os.environ["GITHUB_SHA"]
               if git("rev-parse","HEAD")!=approved:
                   raise RuntimeError("Controller identity mismatch")
-              if git("rev-list","--parents","-n","1","HEAD")!=approved+" 76b51bc9533ad821cc65c645fc21ce54cf3062a0":
+              if git("rev-list","--parents","-n","1","HEAD")!=approved+" c36865dd87f7e0a62b4245f363d7c98b7761afd8":
                   raise RuntimeError("Controller sole-parent mismatch")
-              if git("rev-parse","HEAD^1^{tree}")!="95899ac3676587109d4183de33d11c7ce8ecc8e9":
+              if git("rev-parse","HEAD^1^{tree}")!="5b7157852b914487a22829ef4cb1725c70f5ea35":
                   raise RuntimeError("Controller parent-tree mismatch")
-              if sorted(git("diff","--name-status","HEAD^1","HEAD").splitlines())!=sorted(["A\t.github/workflows/lumi-windows-source-qa.yml","A\tqa/windows_pure_smoke.py"]):
-                  raise RuntimeError("Controller additive scope mismatch")
+              if sorted(git("diff","--name-status","HEAD^1","HEAD").splitlines())!=sorted(["M\t.github/workflows/lumi-windows-source-qa.yml","M\tqa/windows_pure_smoke.py"]):
+                  raise RuntimeError("Controller exact two-file scope mismatch")
 
           def read_approved_harness(repo):
               verify_controller(repo)
@@ -84,13 +84,17 @@ jobs:
                       f.write(raw)
                   if hashlib.sha256(target.read_bytes()).hexdigest() != EXPECTED_SHA256:
                       raise RuntimeError("Verified harness write mismatch")
-                  print("PASS approved harness Git object, SHA-256 and length; checkout line endings ignored")
-                  subprocess.run([sys.executable, "-E", "-s", "-B", str(target),
+                  print("PASS approved harness Git object, SHA-256 and length; checkout line endings ignored",flush=True)
+                  result = subprocess.run([sys.executable, "-E", "-s", "-B", str(target),
                                   "--source", str(Path("source").resolve()), "--hosted-windows"],
-                                 check=True)
+                                 check=False)
+                  if result.returncode != 0:
+                      raise SystemExit("FAIL verified harness returned nonzero")
 
           if __name__ == "__main__":
-              main()
+              try: main()
+              except RuntimeError as error: raise SystemExit("FAIL controller verification: "+str(error))
+              except (Exception, KeyboardInterrupt): raise SystemExit("FAIL controller verification: unexpected error")
           '@
           $verifiedRunner | py -3 -E -s -B -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

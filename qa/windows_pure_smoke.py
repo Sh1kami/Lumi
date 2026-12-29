@@ -18,9 +18,38 @@ SOURCE_TREE="95899ac3676587109d4183de33d11c7ce8ecc8e9"
 MODULES=("test_planner","test_metadata","test_loader_metadata","test_public_metadata","test_windows_staging_plan")
 COUNT=101
 ART_SHA="aafed6473ef1a5520f890997322c7edebdcc419b8ea5d573459a9f967df65e6e"
+NODE_VERSION="24.24.0"
+STAGE="startup"
+
+class QAError(RuntimeError):
+    pass
 
 def require(ok,label):
-    if not ok:raise RuntimeError(label)
+    if not ok:raise QAError(label)
+
+def mark(stage):
+    global STAGE
+    STAGE=stage
+    print("STAGE "+stage,flush=True)
+
+def cached_node(cache):
+    """Use the exact preinstalled x64 runtime, never PATH or a download fallback."""
+    require(cache.is_absolute() and cache.is_dir(),"hosted tool cache unavailable")
+    base=cache.resolve(strict=True)
+    version_dir=base/"node"/NODE_VERSION
+    marker=version_dir/"x64.complete"
+    target=version_dir/"x64"/"node.exe"
+    require(marker.is_file() and target.is_file(),"required cached Node 24.24.0 x64 missing")
+    require(target.resolve(strict=True)==target and marker.resolve(strict=True)==marker,"cached Node path identity mismatch")
+    return target
+
+def node_result_ok(result):
+    if result.returncode!=0:return False
+    expected={b"tests":6,b"pass":6,b"fail":0,b"cancelled":0,b"skipped":0,b"todo":0}
+    for label,value in expected.items():
+        counts=re.findall(rb"(?m)^# "+label+rb" ([0-9]+)\r?$",result.stdout)
+        if counts!=[str(value).encode("ascii")]:return False
+    return True
 
 def git(source,*args):
     return subprocess.check_output(["git","-C",str(source),*args],timeout=20)
@@ -67,12 +96,13 @@ def main():
     rootdir=Path(os.environ["RUNNER_TEMP"])
     require(rootdir.is_absolute() and rootdir.is_dir(),"runner temp missing")
     with tempfile.TemporaryDirectory(prefix="lumi-pure-qa-",dir=rootdir) as tmp:
-        root=Path(tmp);dest=extract(arg.source.resolve(),root)
+        root=Path(tmp);mark("source-identity-and-extraction");dest=extract(arg.source.resolve(),root)
         # Test imports use only the exact extracted public source.
         sys.path.insert(0,str(dest))
         for key,sub in {"LOCALAPPDATA":"local","APPDATA":"roaming","USERPROFILE":"profile","HOME":"profile","TEMP":"temp","TMP":"temp","TMPDIR":"temp"}.items():
             d=root/sub;d.mkdir(exist_ok=True);os.environ[key]=str(d)
         os.environ["NO_PROXY"]="127.0.0.1,localhost"
+        mark("python-pure-suite-and-windows-refusal")
         with patch("socket.create_connection",side_effect=deny_network),patch("socket.socket.connect",side_effect=deny_network),patch("socket.socket.connect_ex",side_effect=deny_network),patch("socket.getaddrinfo",side_effect=deny_network):
             suite=unittest.defaultTestLoader.loadTestsFromNames(MODULES)
             require(suite.countTestCases()==COUNT,"exact source test count mismatch")
@@ -86,16 +116,21 @@ def main():
                 require(str(e)=="Linux prototype only; Windows native backend not available","Windows refusal mismatch")
             else:raise RuntimeError("Windows backend unexpectedly accepted")
             require(not private.exists(),"Windows refusal touched filesystem")
-        print("PASS 101 pure Python source tests, blocked network and clean Windows native refusal")
+        print("PASS 101 pure Python source tests, blocked network and clean Windows native refusal",flush=True)
         names={"PATH","SYSTEMROOT","WINDIR","COMSPEC","PATHEXT","PROCESSOR_ARCHITECTURE","NUMBER_OF_PROCESSORS","LOCALAPPDATA","APPDATA","USERPROFILE","HOME","TEMP","TMP","TMPDIR"}
         env={k:v for k,v in os.environ.items() if k.upper() in names}
-        version=subprocess.check_output(["node","--version"],env=env,timeout=10).decode().strip()
-        require(re.match(r"^v(?:2[4-9]|[3-9][0-9])\.",version),"preinstalled Node 24+ required")
-        result=subprocess.run(["node","--test","--test-reporter=tap","preview/instance.test.mjs"],cwd=dest,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=45)
-        require(result.returncode==0 and re.search(rb"(?m)^# tests 6\r?$",result.stdout) and re.search(rb"(?m)^# pass 6\r?$",result.stdout),"Node source regression failed")
-        print("PASS 6 pure preview state tests; no game, account, native UI or install")
-    print("NOT VERIFIED: native Windows backend/staging, real provider, actual downloads, Java/Fabric/game launch, installer or updater")
+        mark("cached-node-runtime")
+        node=cached_node(Path(os.environ.get("RUNNER_TOOL_CACHE","")))
+        runtime=subprocess.check_output([str(node),"-p","process.platform+'/'+process.arch+'/'+process.version"],env=env,timeout=10).decode("ascii").strip()
+        require(runtime=="win32/x64/v"+NODE_VERSION,"cached Node platform, architecture or version mismatch")
+        print("PASS exact preinstalled Node 24.24.0 x64 for Windows",flush=True)
+        mark("node-pure-preview-suite")
+        result=subprocess.run([str(node),"--test","--test-reporter=tap","preview/instance.test.mjs"],cwd=dest,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=45)
+        require(node_result_ok(result),"Node source regression failed (exit or exact TAP counts)")
+        print("PASS 6 pure preview state tests; no game, account, native UI or install",flush=True)
+    print("NOT VERIFIED: native Windows backend/staging, real provider, actual downloads, Java/Fabric/game launch, installer or updater",flush=True)
 
 if __name__=="__main__":
     try:main()
-    except (Exception,KeyboardInterrupt):sys.exit("Source-only Windows preflight failed; no user data or secrets logged.")
+    except QAError as e:sys.exit("FAIL "+STAGE+": "+str(e))
+    except (Exception,KeyboardInterrupt):sys.exit("FAIL "+STAGE+": unexpected error; no user data or secrets logged.")
